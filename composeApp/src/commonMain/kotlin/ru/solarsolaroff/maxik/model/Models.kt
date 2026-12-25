@@ -124,6 +124,8 @@ data class Chat(
     val favIndex: Long = 0,
     /** The chat's option flags that are on (ONLY_ADMIN_CAN_ADD_MEMBER, ALL_CAN_PIN_MESSAGE, …). */
     val options: Set<String> = emptySet(),
+    /** Linked discussion/comments chat id for channels (if provided by server). */
+    val linkedChatId: Long? = null,
 )
 
 /**

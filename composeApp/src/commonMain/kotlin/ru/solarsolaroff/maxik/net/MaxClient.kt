@@ -1345,6 +1345,10 @@ class MaxClient : MaxApi {
                 is JsonObject -> o.filterValues { (it as? JsonPrimitive)?.content == "true" }.keys
                 else -> emptySet()
             }
+        val linkedChatId = c["linkedChatId"]?.jsonPrimitive?.longOrNullSafe()
+            ?: c["discussionChatId"]?.jsonPrimitive?.longOrNullSafe()
+            ?: c["groupChatId"]?.jsonPrimitive?.longOrNullSafe()
+            ?: c["chatOptions"]?.jsonObject?.get("groupChatId")?.jsonPrimitive?.longOrNullSafe()
         val amAdmin = myId == ownerId || myId in adminIds
         // In a CHANNEL only the owner/admins post; regular groups (CHAT) allow any
         // member; dialogs are writable except a read-only service chat («Безопасность»).
@@ -1392,6 +1396,7 @@ class MaxClient : MaxApi {
             pinnedMessage = (c["pinnedMessage"] as? JsonObject)?.let { parseMessage(it, id) },
             lastSenderId = lastMessage?.senderId ?: 0L,
             lastMessageTime = lastMessage?.time ?: 0L,
+            linkedChatId = linkedChatId,
         )
     }
 

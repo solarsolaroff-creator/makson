@@ -299,6 +299,8 @@ internal fun ChatScreen(
     onJumped: () -> Unit = {},
     /** «Стереть переписку» (asked to confirm first). */
     onClearHistory: () -> Unit = {},
+    /** Open linked comments/discussion chat for channel. */
+    onOpenLinkedChat: (Long) -> Unit = {},
     /** Bot callback buttons in flight, and pressing one. */
     pressingButtons: Set<BotButton> = emptySet(),
     onBotButton: (BotButton) -> Unit = {},
@@ -787,6 +789,11 @@ internal fun ChatScreen(
                                         contentDescription = "Пересказать непрочитанные",
                                         tint = if (aiBusy) cs.onSurfaceVariant else cs.primary,
                                     )
+                                }
+                            }
+                            if (chat?.isChannel == true && chat.linkedChatId != null) {
+                                IconButton(onClick = { onOpenLinkedChat(chat.linkedChatId!!) }) {
+                                    Icon(AppIcons.Chats, contentDescription = "Комментарии")
                                 }
                             }
                             if (isDialog && !isSaved && !isService && otherUserId != null && otherUserId >= 0) {

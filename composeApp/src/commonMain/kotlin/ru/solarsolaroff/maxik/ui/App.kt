@@ -304,6 +304,7 @@ fun App(viewModel: AppViewModel) {
                                         jumpTo = state.jumpTo,
                                         onJumped = viewModel::jumped,
                                         onClearHistory = { state.currentChat?.let(viewModel::clearHistory) },
+                                        onOpenLinkedChat = viewModel::openChatById,
                                         pressingButtons = state.pressingButtons,
                                         onBotButton = viewModel::pressBotButton,
                                         reactionsMessageId = state.reactionsMessageId,
