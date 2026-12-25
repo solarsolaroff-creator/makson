@@ -144,6 +144,9 @@ android {
                 storePassword = System.getenv("MAXIK_KEYSTORE_PASSWORD") ?: keystoreProps.getProperty("storePassword")
                 keyAlias = System.getenv("MAXIK_KEY_ALIAS") ?: keystoreProps.getProperty("keyAlias")
                 keyPassword = System.getenv("MAXIK_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         } else {
             null

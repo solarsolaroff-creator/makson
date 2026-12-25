@@ -93,6 +93,22 @@ jobs:
           MAXIK_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew :composeApp:assembleRelease --no-daemon --stacktrace
 
+      - name: Re-sign release APK (v1+v2+v3)
+        if: ${{ steps.keystore.outputs.path != '' }}
+        env:
+          MAXIK_KEYSTORE: ${{ steps.keystore.outputs.path }}
+          MAXIK_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          MAXIK_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          MAXIK_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          APK="$(ls composeApp/build/outputs/apk/release/*.apk | head -n1)"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -f -P 16 -v 4 "$APK" "$APK.aligned" >/tmp/zipalign.log
+          tail -n 1 /tmp/zipalign.log
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign             --ks "$MAXIK_KEYSTORE"             --ks-key-alias "$MAXIK_KEY_ALIAS"             --ks-pass env:MAXIK_KEYSTORE_PASSWORD             --key-pass env:MAXIK_KEY_PASSWORD             --v1-signing-enabled true             --v2-signing-enabled true             --v3-signing-enabled true             --out "$APK.signed" "$APK.aligned"
+          mv "$APK.signed" "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+
+
       - name: Prepare APK artifacts
         run: |
           mkdir -p artifacts
