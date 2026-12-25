@@ -4602,7 +4602,7 @@ class AppViewModel(
 
     fun sendCustomSticker(path: String) {
         val media = pickedMediaFromPath(path) ?: return
-        sendMedia(listOf(media), "", emptyList())
+        sendMedia(listOf(media), "")
     }
 
     fun setSendOnEnter(on: Boolean) {
