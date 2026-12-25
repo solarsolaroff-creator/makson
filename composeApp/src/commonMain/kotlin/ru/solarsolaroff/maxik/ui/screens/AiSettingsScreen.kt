@@ -106,6 +106,10 @@ internal fun AiSettingsScreen(
                             OutlinedButton(onClick = { baseUrl = "https://openrouter.ai/api/v1"; model = "google/gemma-3-27b-it:free"; saved = false }, modifier = Modifier.weight(1f)) { Text("OpenRouter") }
                             OutlinedButton(onClick = { baseUrl = "http://127.0.0.1:11434/v1"; model = "qwen2.5:3b"; saved = false }, modifier = Modifier.weight(1f)) { Text("Локально") }
                         }
+                        OutlinedButton(
+                            onClick = { baseUrl = "https://opencode.ai/zen/v1"; model = "gpt-5-nano"; saved = false },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("OpenCode API (opencode.ai/zen)") }
                     }
                 }
             }

@@ -122,6 +122,9 @@ enum class Screen {
 
     /** Settings → "ИИ-ассистент": provider, endpoint, model and API keys. */
     AI,
+
+    /** Separate OpenCode AI chat. */
+    AI_CHAT,
 }
 
 enum class AiRequestKind { SUMMARY, REPLIES }
@@ -131,6 +134,12 @@ data class AiPendingRequest(
     val kind: AiRequestKind,
     val chatId: Long,
     val instruction: String = "",
+)
+
+/** Simple local-only message in the OpenCode AI chat. */
+data class AiChatMessage(
+    val role: String, // "user" | "assistant"
+    val text: String,
 )
 
 /** Steps of the login-password (2FA) settings flow, as in the official client. */
@@ -485,6 +494,8 @@ data class AppState(
     val aiSuggestionsChatId: Long? = null,
     /** Pending request blocked on the remote-endpoint consent dialog. */
     val aiRemoteConfirm: AiPendingRequest? = null,
+    val aiChatMessages: List<AiChatMessage> = emptyList(),
+    val aiChatBusy: Boolean = false,
 ) {
     /**
      * The open chat's messages with its still-sending bubbles merged in.
@@ -726,6 +737,46 @@ class AppViewModel(
     // ------------------------------------------------------------------ AI assistant
 
     fun openAiSettings() = _state.update { it.copy(screen = Screen.AI, aiError = null) }
+
+    fun openAiChat() = _state.update { it.copy(screen = Screen.AI_CHAT, aiError = null) }
+
+    fun clearAiChat() = _state.update { it.copy(aiChatMessages = emptyList(), aiError = null) }
+
+    fun sendAiChat(text: String) {
+        val prompt = text.trim()
+        if (prompt.isBlank()) return
+        val current = _state.value
+        if (current.aiChatBusy) return
+        val settings = current.aiSettings
+        if (settings.isRemote && !settings.remoteConsent) {
+            _state.update { it.copy(aiError = "Для удалённого AI нужно разрешение в настройках ИИ (включите и сохраните).") }
+            return
+        }
+        val userMsg = AiChatMessage("user", prompt)
+        val history = (current.aiChatMessages + userMsg).takeLast(20)
+        _state.update { it.copy(aiChatMessages = history, aiChatBusy = true, aiError = null) }
+        viewModelScope.launch {
+            try {
+                val provider = buildAiProvider(settings)
+                val system = "Ты OpenCode — полезный AI-ассистент внутри мессенджера Maxik. Отвечай по делу, на языке пользователя, кратко и понятно."
+                val transcript = history.joinToString("\n\n") { msg ->
+                    val who = if (msg.role == "user") "Пользователь" else "OpenCode"
+                    "$who: ${msg.text}"
+                }
+                val answer = withContext(Dispatchers.Default) { provider.complete(system, transcript) }
+                _state.update {
+                    it.copy(
+                        aiChatMessages = (it.aiChatMessages + AiChatMessage("assistant", answer.trim())).takeLast(40),
+                        aiChatBusy = false,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                _state.update { it.copy(aiChatBusy = false, aiError = e.message ?: "Ошибка AI-запроса") }
+            }
+        }
+    }
 
     fun clearAiError() = _state.update { it.copy(aiError = null) }
 
@@ -3033,6 +3084,7 @@ class AppViewModel(
             Screen.SHARE_PICK -> cancelShare()
             Screen.ABOUT -> _state.update { it.copy(screen = Screen.CHATS) }
             Screen.AI -> _state.update { it.copy(screen = Screen.CHATS) }
+            Screen.AI_CHAT -> _state.update { it.copy(screen = Screen.CHATS) }
             Screen.TWOFA -> closeTwoFa()
             Screen.EDIT_PROFILE -> _state.update { it.leavingEditProfile() }
             Screen.PASSWORD_RESTORE -> cancelPasswordRestore()
@@ -3049,7 +3101,7 @@ class AppViewModel(
     ): Boolean =
         when (screen) {
             Screen.CHAT, Screen.USER, Screen.GROUP, Screen.CODE, Screen.PASSWORD, Screen.PASSWORD_RESTORE, Screen.REGISTER,
-            Screen.LOGIN_RESTRICTED, Screen.SHARE_PICK, Screen.ABOUT, Screen.EDIT_PROFILE, Screen.TWOFA, Screen.AI,
+            Screen.LOGIN_RESTRICTED, Screen.SHARE_PICK, Screen.ABOUT, Screen.EDIT_PROFILE, Screen.TWOFA, Screen.AI, Screen.AI_CHAT,
             -> true
             Screen.CHATS -> tab != Tab.CHATS
             else -> false

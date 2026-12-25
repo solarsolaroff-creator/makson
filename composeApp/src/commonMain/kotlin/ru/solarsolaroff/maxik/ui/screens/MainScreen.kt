@@ -370,6 +370,7 @@ internal fun MainScreen(
                             onOpenSaved = vm::openSavedMessages,
                             onOpenAbout = vm::openAbout,
                             onOpenAi = vm::openAiSettings,
+                            onOpenAiChat = vm::openAiChat,
                             twoFaEnabled = state.account?.twoFaEnabled,
                             onOpenTwoFa = vm::openTwoFa,
                             onClearCache = vm::clearCache,
@@ -1370,6 +1371,7 @@ private fun SettingsTab(
     onOpenSaved: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenAi: () -> Unit = {},
+    onOpenAiChat: () -> Unit = {},
     onClearCache: () -> Unit,
     onRefreshCacheSize: () -> Unit,
     onLogout: () -> Unit,
@@ -1618,6 +1620,14 @@ private fun SettingsTab(
                 "Пересказ непрочитанных и подсказки ответов",
                 chevron = true,
                 onClick = onOpenAi,
+            )
+            GroupRow(
+                AppIcons.Bot,
+                tileColor(200f),
+                "OpenCode чат",
+                "Отдельный AI-чат (реальный API из настроек)",
+                chevron = true,
+                onClick = onOpenAiChat,
             )
             GroupRow(
                 AppIcons.Folder,

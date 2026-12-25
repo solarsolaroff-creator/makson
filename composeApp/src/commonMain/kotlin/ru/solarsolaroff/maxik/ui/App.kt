@@ -41,6 +41,7 @@ import ru.solarsolaroff.maxik.model.CallDirection
 import ru.solarsolaroff.maxik.model.CallStatus
 import ru.solarsolaroff.maxik.ui.components.openUriSafely
 import ru.solarsolaroff.maxik.ui.screens.AboutScreen
+import ru.solarsolaroff.maxik.ui.screens.AiChatScreen
 import ru.solarsolaroff.maxik.ui.screens.AiSettingsScreen
 import ru.solarsolaroff.maxik.ui.screens.CallScreen
 import ru.solarsolaroff.maxik.ui.screens.ChatScreen
@@ -363,6 +364,16 @@ fun App(viewModel: AppViewModel) {
                                     onClearKey = viewModel::clearAiKey,
                                     onClearError = viewModel::clearAiError,
                                 )
+                            Screen.AI_CHAT ->
+                                AiChatScreen(
+                                    messages = state.aiChatMessages,
+                                    busy = state.aiChatBusy,
+                                    error = state.aiError,
+                                    onBack = viewModel::onBack,
+                                    onSend = viewModel::sendAiChat,
+                                    onClear = viewModel::clearAiChat,
+                                    onOpenSettings = viewModel::openAiSettings,
+                                )
                         }
                     }
                 }
@@ -459,7 +470,7 @@ private fun Screen.depth(): Int =
         Screen.PASSWORD -> 3
         Screen.PASSWORD_RESTORE -> 4
         Screen.CHATS -> 5
-        Screen.CHAT, Screen.SHARE_PICK, Screen.ABOUT, Screen.TWOFA, Screen.AI -> 6
+        Screen.CHAT, Screen.SHARE_PICK, Screen.ABOUT, Screen.TWOFA, Screen.AI, Screen.AI_CHAT -> 6
         Screen.USER, Screen.GROUP -> 7
         Screen.EDIT_PROFILE -> 8
     }
