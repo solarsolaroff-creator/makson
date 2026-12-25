@@ -338,6 +338,8 @@ internal fun ChatScreen(
     onDismissSummary: () -> Unit = {},
     onDismissSuggestions: () -> Unit = {},
     onClearAiError: () -> Unit = {},
+    modAiButton: Boolean = true,
+    modHideOnline: Boolean = false,
 ) {
     // The whole field value (selection and IME composition included), not just its text: rebuilding
     // it from the text on every change would break the keyboard's composing state.
@@ -744,6 +746,7 @@ internal fun ChatScreen(
                                             ?: typingText
                                             ?: when {
                                                 isSaved -> "заметки для себя"
+                                                modHideOnline -> members
                                                 partnerOnline -> "в сети"
                                                 else -> lastSeen ?: members
                                             }
@@ -758,7 +761,7 @@ internal fun ChatScreen(
                                     }
                                 }
                             }
-                            if (unreadAtOpen > 0) {
+                            if (unreadAtOpen > 0 && modAiButton) {
                                 IconButton(onClick = onRequestSummary, enabled = !aiBusy) {
                                     Icon(
                                         AppIcons.Bot,

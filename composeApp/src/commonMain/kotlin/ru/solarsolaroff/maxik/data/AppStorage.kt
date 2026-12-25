@@ -104,6 +104,21 @@ class Prefs(
         get() = storage.getString(KEY_SEND_ON_ENTER) == "1"
         set(value) = storage.putString(KEY_SEND_ON_ENTER, if (value) "1" else null)
 
+    /** Mod: show seconds in message/chat times. */
+    var modShowSeconds: Boolean
+        get() = storage.getString(KEY_MOD_SHOW_SECONDS) == "1"
+        set(value) = storage.putString(KEY_MOD_SHOW_SECONDS, if (value) "1" else null)
+
+    /** Mod: hide online/typing status in UI (local only). */
+    var modHideOnline: Boolean
+        get() = storage.getString(KEY_MOD_HIDE_ONLINE) == "1"
+        set(value) = storage.putString(KEY_MOD_HIDE_ONLINE, if (value) "1" else null)
+
+    /** Mod: show AI summary button in chat header. */
+    var modAiButton: Boolean
+        get() = storage.getString(KEY_MOD_AI_BUTTON) != "0"
+        set(value) = storage.putString(KEY_MOD_AI_BUTTON, if (value) null else "0")
+
     /** The chat background preset (see WALLPAPERS); per device, like the theme. */
     var chatWallpaper: Int
         get() = storage.getString(KEY_WALLPAPER)?.toIntOrNull() ?: 1
@@ -174,6 +189,9 @@ class Prefs(
         private const val KEY_UI_SCALE = "ui_scale"
         private const val KEY_FONT_SCALE = "font_scale"
         private const val KEY_SEND_ON_ENTER = "send_on_enter"
+        private const val KEY_MOD_SHOW_SECONDS = "mod_show_seconds"
+        private const val KEY_MOD_HIDE_ONLINE = "mod_hide_online"
+        private const val KEY_MOD_AI_BUTTON = "mod_ai_button"
         private const val KEY_QUICK_REACTION = "quick_reaction"
         private const val KEY_WALLPAPER = "chat_wallpaper"
         private const val KEY_AI_PROVIDER = "ai_provider"

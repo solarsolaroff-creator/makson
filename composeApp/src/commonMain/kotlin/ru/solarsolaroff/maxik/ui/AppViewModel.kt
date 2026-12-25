@@ -375,6 +375,9 @@ data class AppState(
     val forwarding: List<Message> = emptyList(),
     /** "Отправка по вводу": Enter sends instead of breaking the line. */
     val sendOnEnter: Boolean = false,
+    val modShowSeconds: Boolean = false,
+    val modHideOnline: Boolean = false,
+    val modAiButton: Boolean = true,
     /** The emoji a double tap on a message reacts with; null = off. */
     val quickReaction: String? = null,
     /** The server's reaction picker; empty until the first sync (the UI then uses its own). */
@@ -532,6 +535,9 @@ class AppViewModel(
                 uiScale = prefs.uiScale,
                 fontScale = prefs.fontScale,
                 sendOnEnter = prefs.sendOnEnter,
+                modShowSeconds = prefs.modShowSeconds,
+                modHideOnline = prefs.modHideOnline,
+                modAiButton = prefs.modAiButton,
                 quickReaction = prefs.quickReaction,
                 wallpaper = prefs.chatWallpaper,
                 aiSettings = prefs.aiSettings,
@@ -4573,6 +4579,21 @@ class AppViewModel(
     fun setSendOnEnter(on: Boolean) {
         prefs.sendOnEnter = on
         _state.update { it.copy(sendOnEnter = on) }
+    }
+
+    fun setModShowSeconds(on: Boolean) {
+        prefs.modShowSeconds = on
+        _state.update { it.copy(modShowSeconds = on) }
+    }
+
+    fun setModHideOnline(on: Boolean) {
+        prefs.modHideOnline = on
+        _state.update { it.copy(modHideOnline = on) }
+    }
+
+    fun setModAiButton(on: Boolean) {
+        prefs.modAiButton = on
+        _state.update { it.copy(modAiButton = on) }
     }
 
     /** Sets the double-tap reaction; null turns the gesture off. */

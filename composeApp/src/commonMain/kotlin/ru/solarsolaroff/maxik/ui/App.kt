@@ -101,7 +101,8 @@ fun App(viewModel: AppViewModel) {
         }
     }
     val dark = state.theme.isDark()
-    MaxikTheme(dark, state.accent, state.uiScale, state.fontScale) {
+    val amoled = state.theme == ru.solarsolaroff.maxik.ui.theme.ThemeMode.AMOLED
+    MaxikTheme(dark, state.accent, state.uiScale, state.fontScale, amoled = amoled) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             // Intercept the Android system back so leaving a chat returns to the
             // list (and code/password screens return to login) instead of exiting.
@@ -329,6 +330,8 @@ fun App(viewModel: AppViewModel) {
                                         onDismissSummary = viewModel::dismissAiSummary,
                                         onDismissSuggestions = viewModel::dismissAiSuggestions,
                                         onClearAiError = viewModel::clearAiError,
+                                        modAiButton = state.modAiButton,
+                                        modHideOnline = state.modHideOnline,
                                     )
                                 }
                             Screen.GROUP -> GroupScreen(state, viewModel)

@@ -377,6 +377,12 @@ internal fun MainScreen(
                             quickReaction = state.quickReaction,
                             onSetQuickReaction = vm::setQuickReaction,
                             reactionChoices = state.reactionsMenu.ifEmpty { listOf("❤️", "👍", "🤣", "😱", "🥰", "🔥", "😢") }.take(8),
+                            modShowSeconds = state.modShowSeconds,
+                            onSetModShowSeconds = vm::setModShowSeconds,
+                            modHideOnline = state.modHideOnline,
+                            onSetModHideOnline = vm::setModHideOnline,
+                            modAiButton = state.modAiButton,
+                            onSetModAiButton = vm::setModAiButton,
                             sessions = state.sessions,
                             onLoadSessions = vm::loadSessions,
                             onCloseOthers = vm::closeOtherSessions,
@@ -1369,6 +1375,12 @@ private fun SettingsTab(
     onSetQuickReaction: (String?) -> Unit = {},
     /** Emoji offered for the quick reaction (the server's menu when known). */
     reactionChoices: List<String> = emptyList(),
+    modShowSeconds: Boolean = false,
+    onSetModShowSeconds: (Boolean) -> Unit = {},
+    modHideOnline: Boolean = false,
+    onSetModHideOnline: (Boolean) -> Unit = {},
+    modAiButton: Boolean = true,
+    onSetModAiButton: (Boolean) -> Unit = {},
     /** Signed-in devices; null while loading. */
     sessions: List<SessionInfo>? = null,
     onLoadSessions: () -> Unit = {},
@@ -1510,6 +1522,33 @@ private fun SettingsTab(
                 ScaleSlider(AppIcons.Zoom, "Масштаб интерфейса", uiScale, Prefs.UI_SCALE_RANGE, onSetUiScale)
                 ScaleSlider(AppIcons.FontSize, "Размер шрифта", fontScale, Prefs.FONT_SCALE_RANGE, onSetFontScale)
             }
+        }
+
+        GroupCard("Maxik Mod") {
+            GroupRow(
+                AppIcons.Bot,
+                tileColor(200f),
+                "Кнопка ИИ в чате",
+                "Показывать кнопку сводки в шапке чата",
+                checked = modAiButton,
+                onClick = { onSetModAiButton(!modAiButton) },
+            )
+            GroupRow(
+                AppIcons.Clock,
+                tileColor(40f),
+                "Секунды во времени",
+                "Показывать время сообщений точнее",
+                checked = modShowSeconds,
+                onClick = { onSetModShowSeconds(!modShowSeconds) },
+            )
+            GroupRow(
+                AppIcons.Visibility,
+                tileColor(120f),
+                "Скрывать онлайн-статус",
+                "Не показывать статус в шапке чата (локально)",
+                checked = modHideOnline,
+                onClick = { onSetModHideOnline(!modHideOnline) },
+            )
         }
 
         GroupCard("Безопасность") {
@@ -1890,11 +1929,13 @@ private fun ThemePicker(
     Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         ThemeCard("Авто", AppIcons.AutoMode, ThemeMode.SYSTEM, current, onSelect)
         ThemeCard("Тёмная", AppIcons.DarkMode, ThemeMode.DARK, current, onSelect)
+        ThemeCard("Чёрная", AppIcons.DarkMode, ThemeMode.AMOLED, current, onSelect)
         ThemeCard("Светлая", AppIcons.LightMode, ThemeMode.LIGHT, current, onSelect)
     }
 }
 
 private val PreviewDark = Color(0xFF14161A)
+private val PreviewAmoled = Color(0xFF000000)
 private val PreviewLight = Color(0xFFF2F3F6)
 
 @Composable
@@ -1920,6 +1961,7 @@ private fun RowScope.ThemeCard(
         val backdrop =
             when (mode) {
                 ThemeMode.DARK -> SolidColor(PreviewDark)
+                ThemeMode.AMOLED -> SolidColor(PreviewAmoled)
                 ThemeMode.LIGHT -> SolidColor(PreviewLight)
                 // Split down the middle: it follows the system either way.
                 ThemeMode.SYSTEM ->

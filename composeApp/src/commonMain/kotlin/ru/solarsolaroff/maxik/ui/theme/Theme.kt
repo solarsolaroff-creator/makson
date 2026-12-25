@@ -42,22 +42,23 @@ import org.jetbrains.compose.resources.Font
 internal val lightStatusBarIcons = mutableStateOf(false)
 
 /** User-selectable theme; SYSTEM follows the OS setting. */
-enum class ThemeMode { SYSTEM, DARK, LIGHT }
+enum class ThemeMode { SYSTEM, DARK, LIGHT, AMOLED }
 
 /** Whether this mode renders dark, given the OS setting (shared by the theme and system bars). */
 @Composable
 fun ThemeMode.isDark(): Boolean =
     when (this) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.DARK -> true
+        ThemeMode.DARK, ThemeMode.AMOLED -> true
         ThemeMode.LIGHT -> false
     }
 
-/** Parses a stored preference string ("system"/"dark"/"light") into a [ThemeMode]. */
+/** Parses a stored preference string ("system"/"dark"/"light"/"amoled") into a [ThemeMode]. */
 fun themeModeOf(value: String): ThemeMode =
     when (value) {
         "dark" -> ThemeMode.DARK
         "light" -> ThemeMode.LIGHT
+        "amoled" -> ThemeMode.AMOLED
         else -> ThemeMode.SYSTEM
     }
 
@@ -67,6 +68,7 @@ fun ThemeMode.prefValue(): String =
         ThemeMode.SYSTEM -> "system"
         ThemeMode.DARK -> "dark"
         ThemeMode.LIGHT -> "light"
+        ThemeMode.AMOLED -> "amoled"
     }
 
 /** Accent tones for one mode: the M3 primary pair and its container pair. */
@@ -143,11 +145,32 @@ internal expect fun dynamicColorScheme(dark: Boolean): ColorScheme?
 internal fun appColorScheme(
     dark: Boolean,
     accent: Accent,
+    amoled: Boolean = false,
 ): ColorScheme {
-    if (accent == Accent.SYSTEM) dynamicColorScheme(dark)?.let { return it }
+    if (accent == Accent.SYSTEM) {
+        val dynamic = dynamicColorScheme(dark)
+        if (dynamic != null) {
+            return if (amoled) {
+                dynamic.copy(
+                    background = Color.Black,
+                    surface = Color.Black,
+                    surfaceDim = Color.Black,
+                    surfaceContainerLowest = Color.Black,
+                    surfaceContainerLow = Color(0xFF0A0A0A),
+                    surfaceContainer = Color(0xFF101010),
+                    surfaceContainerHigh = Color(0xFF161616),
+                    surfaceContainerHighest = Color(0xFF1C1C1C),
+                )
+            } else dynamic
+        }
+    }
     val t = if (dark) accent.dark else accent.light
     val partner = if (dark) accent.partner.dark else accent.partner.light
-    val base = if (dark) MaxikColorsDark else MaxikColorsLight
+    val base = when {
+        amoled -> MaxikColorsAmoled
+        dark -> MaxikColorsDark
+        else -> MaxikColorsLight
+    }
     // Only the accent roles change: surfaces and text stay neutral whatever the accent.
     return base.copy(
         primary = t.primary,
@@ -174,12 +197,13 @@ internal fun MaxikTheme(
     accent: Accent,
     uiScale: Float,
     fontScale: Float,
+    amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val base = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(base.density * uiScale, base.fontScale * fontScale)) {
         MaterialTheme(
-            colorScheme = appColorScheme(dark, accent),
+            colorScheme = appColorScheme(dark, accent, amoled),
             typography = appTypography(),
             shapes = AppShapes,
             content = content,
@@ -390,6 +414,28 @@ internal val MaxikColorsDark =
         surfaceContainer = Color(0xFF1C1C1E),
         surfaceContainerHigh = Color(0xFF2A2A2C),
         surfaceContainerHighest = Color(0xFF333335),
+    )
+
+// Pure black for AMOLED screens.
+internal val MaxikColorsAmoled =
+    darkColorScheme(
+        background = Color(0xFF000000),
+        onBackground = Color(0xFFEDEDED),
+        surface = Color(0xFF000000),
+        onSurface = Color(0xFFEDEDED),
+        surfaceVariant = Color(0xFF1A1A1A),
+        onSurfaceVariant = Color(0xFF9A9A9E),
+        inverseSurface = Color(0xFFEDEDED),
+        inverseOnSurface = Color(0xFF121212),
+        outline = Color(0xFF6E6E72),
+        outlineVariant = Color(0xFF242424),
+        surfaceDim = Color(0xFF000000),
+        surfaceBright = Color(0xFF242424),
+        surfaceContainerLowest = Color(0xFF000000),
+        surfaceContainerLow = Color(0xFF0A0A0A),
+        surfaceContainer = Color(0xFF101010),
+        surfaceContainerHigh = Color(0xFF161616),
+        surfaceContainerHighest = Color(0xFF1E1E1E),
     )
 
 // Light is grouped: a grey page (and sheet) with white cards on it.
