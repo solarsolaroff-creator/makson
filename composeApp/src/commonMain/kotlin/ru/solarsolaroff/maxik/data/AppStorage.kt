@@ -129,6 +129,11 @@ class Prefs(
         get() = storage.getString(KEY_MOD_HIDE_ADS) == "1"
         set(value) = storage.putString(KEY_MOD_HIDE_ADS, if (value) "1" else null)
 
+    /** Material You rotating background shapes. */
+    var modMaterialShapes: Boolean
+        get() = storage.getString(KEY_MOD_MATERIAL_SHAPES) != "0"
+        set(value) = storage.putString(KEY_MOD_MATERIAL_SHAPES, if (value) "1" else "0")
+
     /** Selected launcher icon alias. */
     var appIconAlias: String
         get() = storage.getString(KEY_APP_ICON) ?: "LauncherDefault"
@@ -220,6 +225,7 @@ class Prefs(
         private const val KEY_MOD_GLASS = "mod_glass_style"
         private const val KEY_MOD_HIDE_ADS = "mod_hide_ads"
         private const val KEY_APP_ICON = "app_icon_alias"
+        private const val KEY_MOD_MATERIAL_SHAPES = "mod_material_shapes"
         private const val KEY_QUICK_REACTION = "quick_reaction"
         private const val KEY_WALLPAPER = "chat_wallpaper"
         private const val KEY_CUSTOM_WALLPAPER = "chat_wallpaper_custom"

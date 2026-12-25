@@ -60,6 +60,7 @@ import ru.solarsolaroff.maxik.ui.screens.SharePickScreen
 import ru.solarsolaroff.maxik.ui.screens.TwoFaScreen
 import ru.solarsolaroff.maxik.ui.screens.UserScreen
 import ru.solarsolaroff.maxik.ui.theme.MaxikTheme
+import ru.solarsolaroff.maxik.ui.theme.MaterialYouShapesOverlay
 import ru.solarsolaroff.maxik.ui.theme.aurora
 import ru.solarsolaroff.maxik.ui.theme.isDark
 import okio.Path.Companion.toPath
@@ -378,6 +379,10 @@ fun App(viewModel: AppViewModel) {
                                 )
                         }
                     }
+                }
+                // Material You style: slowly rotating abstract shapes above the screens.
+                if (state.modMaterialShapes) {
+                    MaterialYouShapesOverlay(Modifier.fillMaxSize())
                 }
                 // Sending chat text to a remote AI endpoint requires explicit consent once per endpoint.
                 state.aiRemoteConfirm?.let { pending ->

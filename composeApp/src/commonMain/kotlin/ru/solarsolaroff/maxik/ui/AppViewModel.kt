@@ -393,6 +393,7 @@ data class AppState(
     val modAiButton: Boolean = true,
     val modGlassStyle: Boolean = false,
     val modHideAds: Boolean = false,
+    val modMaterialShapes: Boolean = true,
     val appIconAlias: String = "LauncherDefault",
     /** The emoji a double tap on a message reacts with; null = off. */
     val quickReaction: String? = null,
@@ -558,6 +559,7 @@ class AppViewModel(
                 modAiButton = prefs.modAiButton,
                 modGlassStyle = prefs.modGlassStyle,
                 modHideAds = prefs.modHideAds,
+                modMaterialShapes = prefs.modMaterialShapes,
                 appIconAlias = prefs.appIconAlias,
                 quickReaction = prefs.quickReaction,
                 wallpaper = prefs.chatWallpaper,
@@ -4691,6 +4693,11 @@ class AppViewModel(
     fun setModHideAds(on: Boolean) {
         prefs.modHideAds = on
         _state.update { it.copy(modHideAds = on) }
+    }
+
+    fun setModMaterialShapes(on: Boolean) {
+        prefs.modMaterialShapes = on
+        _state.update { it.copy(modMaterialShapes = on) }
     }
 
     fun setAppIcon(alias: String) {

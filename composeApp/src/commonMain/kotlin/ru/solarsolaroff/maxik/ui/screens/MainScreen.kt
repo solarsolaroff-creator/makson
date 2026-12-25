@@ -392,6 +392,8 @@ internal fun MainScreen(
                             onSetModGlassStyle = vm::setModGlassStyle,
                             modHideAds = state.modHideAds,
                             onSetModHideAds = vm::setModHideAds,
+                            modMaterialShapes = state.modMaterialShapes,
+                            onSetModMaterialShapes = vm::setModMaterialShapes,
                             appIconAlias = state.appIconAlias,
                             onSetAppIcon = vm::setAppIcon,
                             sessions = state.sessions,
@@ -1399,6 +1401,8 @@ private fun SettingsTab(
     onSetModGlassStyle: (Boolean) -> Unit = {},
     modHideAds: Boolean = false,
     onSetModHideAds: (Boolean) -> Unit = {},
+    modMaterialShapes: Boolean = true,
+    onSetModMaterialShapes: (Boolean) -> Unit = {},
     appIconAlias: String = "LauncherDefault",
     onSetAppIcon: (String) -> Unit = {},
     /** Signed-in devices; null while loading. */
@@ -1542,6 +1546,14 @@ private fun SettingsTab(
                 ScaleSlider(AppIcons.Zoom, "Масштаб интерфейса", uiScale, Prefs.UI_SCALE_RANGE, onSetUiScale)
                 ScaleSlider(AppIcons.FontSize, "Размер шрифта", fontScale, Prefs.FONT_SCALE_RANGE, onSetFontScale)
             }
+            GroupRow(
+                AppIcons.Palette,
+                tileColor(260f),
+                "Фигуры Material You",
+                "Плавно вращающиеся фигуры в стиле Material You",
+                checked = modMaterialShapes,
+                onClick = { onSetModMaterialShapes(!modMaterialShapes) },
+            )
         }
 
         GroupCard("Maxik Mod") {
