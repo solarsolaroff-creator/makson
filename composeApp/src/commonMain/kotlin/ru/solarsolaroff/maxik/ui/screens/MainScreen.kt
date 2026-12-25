@@ -386,6 +386,8 @@ internal fun MainScreen(
                             onSetModHideOnline = vm::setModHideOnline,
                             modAiButton = state.modAiButton,
                             onSetModAiButton = vm::setModAiButton,
+                            modGlassStyle = state.modGlassStyle,
+                            onSetModGlassStyle = vm::setModGlassStyle,
                             sessions = state.sessions,
                             onLoadSessions = vm::loadSessions,
                             onCloseOthers = vm::closeOtherSessions,
@@ -1386,6 +1388,8 @@ private fun SettingsTab(
     onSetModHideOnline: (Boolean) -> Unit = {},
     modAiButton: Boolean = true,
     onSetModAiButton: (Boolean) -> Unit = {},
+    modGlassStyle: Boolean = false,
+    onSetModGlassStyle: (Boolean) -> Unit = {},
     /** Signed-in devices; null while loading. */
     sessions: List<SessionInfo>? = null,
     onLoadSessions: () -> Unit = {},
@@ -1537,6 +1541,14 @@ private fun SettingsTab(
                 "Показывать кнопку сводки в шапке чата",
                 checked = modAiButton,
                 onClick = { onSetModAiButton(!modAiButton) },
+            )
+            GroupRow(
+                AppIcons.Palette,
+                tileColor(300f),
+                "Стиль «Жидкое стекло»",
+                "Полупрозрачные поверхности (Material/Glass)",
+                checked = modGlassStyle,
+                onClick = { onSetModGlassStyle(!modGlassStyle) },
             )
             GroupRow(
                 AppIcons.Clock,

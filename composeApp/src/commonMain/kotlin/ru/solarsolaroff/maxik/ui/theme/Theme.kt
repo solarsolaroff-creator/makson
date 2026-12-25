@@ -146,6 +146,7 @@ internal fun appColorScheme(
     dark: Boolean,
     accent: Accent,
     amoled: Boolean = false,
+    glass: Boolean = false,
 ): ColorScheme {
     if (accent == Accent.SYSTEM) {
         val dynamic = dynamicColorScheme(dark)
@@ -172,7 +173,7 @@ internal fun appColorScheme(
         else -> MaxikColorsLight
     }
     // Only the accent roles change: surfaces and text stay neutral whatever the accent.
-    return base.copy(
+    val scheme = base.copy(
         primary = t.primary,
         onPrimary = t.onPrimary,
         primaryContainer = t.container,
@@ -188,6 +189,16 @@ internal fun appColorScheme(
         onTertiaryContainer = partner.onContainer,
         surfaceTint = t.primary,
     )
+    if (!glass) return scheme
+    val glassAlpha = if (dark) 0.72f else 0.78f
+    return scheme.copy(
+        surface = scheme.surface.copy(alpha = glassAlpha),
+        surfaceContainerLow = scheme.surfaceContainerLow.copy(alpha = glassAlpha),
+        surfaceContainer = scheme.surfaceContainer.copy(alpha = glassAlpha),
+        surfaceContainerHigh = scheme.surfaceContainerHigh.copy(alpha = glassAlpha),
+        surfaceContainerHighest = scheme.surfaceContainerHighest.copy(alpha = glassAlpha),
+        surfaceVariant = scheme.surfaceVariant.copy(alpha = 0.65f),
+    )
 }
 
 /** Applies the appearance settings: color scheme plus whole-UI and text-only scaling. */
@@ -198,12 +209,13 @@ internal fun MaxikTheme(
     uiScale: Float,
     fontScale: Float,
     amoled: Boolean = false,
+    glass: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val base = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(base.density * uiScale, base.fontScale * fontScale)) {
         MaterialTheme(
-            colorScheme = appColorScheme(dark, accent, amoled),
+            colorScheme = appColorScheme(dark, accent, amoled, glass),
             typography = appTypography(),
             shapes = AppShapes,
             content = content,

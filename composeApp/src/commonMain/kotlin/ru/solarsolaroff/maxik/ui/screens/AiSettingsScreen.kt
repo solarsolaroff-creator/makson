@@ -70,8 +70,9 @@ internal fun AiSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             Text(
-                "Ассистент пересказывает непрочитанные сообщения и предлагает варианты ответа по команде /ai. " +
-                    "Он только показывает текст и никогда не отправляет сообщения сам.",
+                "Нейросеть помогает в чатах: пересказывает непрочитанные сообщения и предлагает варианты ответа по команде /ai. " +
+                    "Можно подключить любую OpenAI-совместимую модель (OpenAI, Groq, OpenRouter, Together и т.д.) или Anthropic. " +
+                    "Ассистент только показывает текст и никогда не отправляет сообщения сам.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = cs.onSurfaceVariant,
             )
@@ -83,17 +84,27 @@ internal fun AiSettingsScreen(
                 ) {
                     if (provider == AiProviderType.LOCAL_OPENAI) {
                         Button(onClick = { provider = AiProviderType.LOCAL_OPENAI }, modifier = Modifier.fillMaxWidth()) {
-                            Text("OpenAI-совместимый (локальный или свой)")
+                            Text("OpenAI-совместимый (любой сервер)")
                         }
                         OutlinedButton(onClick = { provider = AiProviderType.ANTHROPIC; saved = false }, modifier = Modifier.fillMaxWidth()) {
                             Text("Anthropic (облако)")
                         }
                     } else {
                         OutlinedButton(onClick = { provider = AiProviderType.LOCAL_OPENAI; saved = false }, modifier = Modifier.fillMaxWidth()) {
-                            Text("OpenAI-совместимый (локальный или свой)")
+                            Text("OpenAI-совместимый (любой сервер)")
                         }
                         Button(onClick = { provider = AiProviderType.ANTHROPIC }, modifier = Modifier.fillMaxWidth()) {
                             Text("Anthropic (облако)")
+                        }
+                    }
+                    if (provider == AiProviderType.LOCAL_OPENAI) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                            OutlinedButton(onClick = { baseUrl = "https://api.openai.com/v1"; model = "gpt-4o-mini"; saved = false }, modifier = Modifier.weight(1f)) { Text("OpenAI") }
+                            OutlinedButton(onClick = { baseUrl = "https://api.groq.com/openai/v1"; model = "llama-3.1-8b-instant"; saved = false }, modifier = Modifier.weight(1f)) { Text("Groq") }
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                            OutlinedButton(onClick = { baseUrl = "https://openrouter.ai/api/v1"; model = "google/gemma-3-27b-it:free"; saved = false }, modifier = Modifier.weight(1f)) { Text("OpenRouter") }
+                            OutlinedButton(onClick = { baseUrl = "http://127.0.0.1:11434/v1"; model = "qwen2.5:3b"; saved = false }, modifier = Modifier.weight(1f)) { Text("Локально") }
                         }
                     }
                 }

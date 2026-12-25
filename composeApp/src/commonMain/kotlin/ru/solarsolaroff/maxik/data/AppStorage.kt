@@ -119,6 +119,11 @@ class Prefs(
         get() = storage.getString(KEY_MOD_AI_BUTTON) != "0"
         set(value) = storage.putString(KEY_MOD_AI_BUTTON, if (value) null else "0")
 
+    /** Mod: glass-like translucent surfaces. */
+    var modGlassStyle: Boolean
+        get() = storage.getString(KEY_MOD_GLASS) == "1"
+        set(value) = storage.putString(KEY_MOD_GLASS, if (value) "1" else null)
+
     /** The chat background preset (see WALLPAPERS); per device, like the theme. */
     var chatWallpaper: Int
         get() = storage.getString(KEY_WALLPAPER)?.toIntOrNull() ?: 1
@@ -202,6 +207,7 @@ class Prefs(
         private const val KEY_MOD_SHOW_SECONDS = "mod_show_seconds"
         private const val KEY_MOD_HIDE_ONLINE = "mod_hide_online"
         private const val KEY_MOD_AI_BUTTON = "mod_ai_button"
+        private const val KEY_MOD_GLASS = "mod_glass_style"
         private const val KEY_QUICK_REACTION = "quick_reaction"
         private const val KEY_WALLPAPER = "chat_wallpaper"
         private const val KEY_CUSTOM_WALLPAPER = "chat_wallpaper_custom"
