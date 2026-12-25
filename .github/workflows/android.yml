@@ -100,7 +100,16 @@ jobs:
           RELEASE_APK="$(ls composeApp/build/outputs/apk/release/*.apk 2>/dev/null | head -n1 || true)"
           if [ -n "$RELEASE_APK" ]; then
             cp "$RELEASE_APK" "artifacts/Maxik-${{ steps.version.outputs.name }}.apk"
+            echo "Release APK: $RELEASE_APK"
           fi
+
+      - name: Verify release APK signature
+        if: ${{ steps.keystore.outputs.path != '' }}
+        run: |
+          APK="artifacts/Maxik-${{ steps.version.outputs.name }}.apk"
+          test -f "$APK" || (echo "Release APK not found" && exit 1)
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+
 
       - name: Verify APKs
         run: |

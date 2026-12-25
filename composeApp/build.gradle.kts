@@ -129,23 +129,25 @@ android {
         Properties().apply {
             if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
         }
-    val envStoreFile = System.getenv("MAXIK_KEYSTORE")
-    val propStoreFile = keystoreProps.getProperty("storeFile")?.let { rootProject.file(it) }?.takeIf { it.exists() }?.absolutePath
+    val envStoreFile = System.getenv("MAXIK_KEYSTORE")?.takeIf { it.isNotBlank() }
+    val propStoreFile =
+        keystoreProps.getProperty("storeFile")
+            ?.takeIf { it.isNotBlank() }
+            ?.let { rootProject.file(it) }
+            ?.takeIf { it.exists() }
+            ?.absolutePath
     val storeFilePath = envStoreFile ?: propStoreFile
-    if (storeFilePath != null) {
-        signingConfigs {
-            create("release") {
+    val releaseSigning =
+        if (storeFilePath != null) {
+            signingConfigs.create("release") {
                 storeFile = file(storeFilePath)
                 storePassword = System.getenv("MAXIK_KEYSTORE_PASSWORD") ?: keystoreProps.getProperty("storePassword")
                 keyAlias = System.getenv("MAXIK_KEY_ALIAS") ?: keystoreProps.getProperty("keyAlias")
                 keyPassword = System.getenv("MAXIK_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword")
-                // Sign with all schemes for maximum compatibility with OEM installers.
-                enableV1Signing = true
-                enableV2Signing = true
-                enableV3Signing = true
             }
+        } else {
+            null
         }
-    }
 
     buildTypes {
         getByName("debug") {
@@ -166,8 +168,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            if (storeFilePath != null) {
-                signingConfig = signingConfigs.getByName("release")
+            if (releaseSigning != null) {
+                signingConfig = releaseSigning
             }
         }
     }
