@@ -155,6 +155,7 @@ import ru.solarsolaroff.maxik.ui.theme.ThemeMode
 import ru.solarsolaroff.maxik.ui.theme.WALLPAPERS
 import ru.solarsolaroff.maxik.ui.theme.chatWallpaper
 import ru.solarsolaroff.maxik.ui.rememberWallpaperPickLauncher
+import ru.solarsolaroff.maxik.ui.APP_ICON_OPTIONS
 import ru.solarsolaroff.maxik.ui.theme.dynamicColorScheme
 import ru.solarsolaroff.maxik.ui.theme.isLightTheme
 import ru.solarsolaroff.maxik.ui.typingText
@@ -391,6 +392,8 @@ internal fun MainScreen(
                             onSetModGlassStyle = vm::setModGlassStyle,
                             modHideAds = state.modHideAds,
                             onSetModHideAds = vm::setModHideAds,
+                            appIconAlias = state.appIconAlias,
+                            onSetAppIcon = vm::setAppIcon,
                             sessions = state.sessions,
                             onLoadSessions = vm::loadSessions,
                             onCloseOthers = vm::closeOtherSessions,
@@ -1396,6 +1399,8 @@ private fun SettingsTab(
     onSetModGlassStyle: (Boolean) -> Unit = {},
     modHideAds: Boolean = false,
     onSetModHideAds: (Boolean) -> Unit = {},
+    appIconAlias: String = "LauncherDefault",
+    onSetAppIcon: (String) -> Unit = {},
     /** Signed-in devices; null while loading. */
     sessions: List<SessionInfo>? = null,
     onLoadSessions: () -> Unit = {},
@@ -1564,6 +1569,48 @@ private fun SettingsTab(
                 checked = modHideAds,
                 onClick = { onSetModHideAds(!modHideAds) },
             )
+            var showIconPicker by remember { mutableStateOf(false) }
+            val currentIconLabel = APP_ICON_OPTIONS.firstOrNull { it.alias == appIconAlias }?.label ?: "Maxik"
+            GroupRow(
+                AppIcons.Palette,
+                tileColor(30f),
+                "Иконка и название",
+                "Сменить значок/название на рабочем столе",
+                value = currentIconLabel,
+                chevron = true,
+                onClick = { showIconPicker = true },
+            )
+            if (showIconPicker) {
+                AlertDialog(
+                    onDismissRequest = { showIconPicker = false },
+                    title = { Text("Иконка и название") },
+                    text = {
+                        Column {
+                            APP_ICON_OPTIONS.forEach { option ->
+                                Row(
+                                    Modifier.fillMaxWidth().clickable {
+                                        onSetAppIcon(option.alias)
+                                        showIconPicker = false
+                                    }.padding(vertical = Spacing.s),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    val selected = option.alias == appIconAlias
+                                    Text(
+                                        option.label,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    if (selected) Text("✓", color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                            Spacer(Modifier.height(Spacing.s))
+                            Text("После смены лаунчер может обновить иконку через несколько секунд.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { showIconPicker = false }) { Text("Закрыть") } },
+                )
+            }
             GroupRow(
                 AppIcons.Clock,
                 tileColor(40f),
