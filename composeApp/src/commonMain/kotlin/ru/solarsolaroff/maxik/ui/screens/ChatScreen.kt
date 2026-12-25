@@ -490,7 +490,8 @@ internal fun ChatScreen(
 
     // Index of the first unread message (the divider sits just before it).
     // More unread than loaded: the oldest loaded one (reaching the top then pages back the rest).
-    val firstUnread = if (unreadAtOpen > 0 && messages.isNotEmpty()) (messages.size - unreadAtOpen).coerceAtLeast(0) else -1
+    val displayMessages = remember(messages, modHideAds) { if (!modHideAds) messages else messages.filterNot { isAdSpam(it.text) } }
+    val firstUnread = if (unreadAtOpen > 0 && displayMessages.isNotEmpty()) (displayMessages.size - unreadAtOpen).coerceAtLeast(0) else -1
 
     // Saved (with the list state), so coming back from the info page keeps the place instead of re-running the open jump.
     var positioned by rememberSaveable(chat?.id) { mutableStateOf(false) }

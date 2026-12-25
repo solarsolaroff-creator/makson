@@ -1394,6 +1394,8 @@ private fun SettingsTab(
     onSetModAiButton: (Boolean) -> Unit = {},
     modGlassStyle: Boolean = false,
     onSetModGlassStyle: (Boolean) -> Unit = {},
+    modHideAds: Boolean = false,
+    onSetModHideAds: (Boolean) -> Unit = {},
     /** Signed-in devices; null while loading. */
     sessions: List<SessionInfo>? = null,
     onLoadSessions: () -> Unit = {},
