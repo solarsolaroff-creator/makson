@@ -24,7 +24,7 @@ import ru.solarsolaroff.maxik.ui.components.groupRowDivider
 import ru.solarsolaroff.maxik.ui.components.openUriSafely
 import ru.solarsolaroff.maxik.ui.theme.Spacing
 
-private const val APP_VERSION = "1.0.0"
+private const val APP_VERSION = "1.0.1"
 
 /** "About" screen: what the app is, its version, and GPL-3.0 attribution. */
 @Composable

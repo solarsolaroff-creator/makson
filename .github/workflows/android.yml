@@ -102,6 +102,16 @@ jobs:
             cp "$RELEASE_APK" "artifacts/Maxik-${{ steps.version.outputs.name }}.apk"
           fi
 
+      - name: Verify APKs
+        run: |
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          ZIPALIGN="$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          "$APKSIGNER" verify --verbose --print-certs "artifacts/Maxik-${{ steps.version.outputs.name }}-debug.apk"
+          if [ -f "artifacts/Maxik-${{ steps.version.outputs.name }}.apk" ]; then
+            "$APKSIGNER" verify --verbose --print-certs "artifacts/Maxik-${{ steps.version.outputs.name }}.apk"
+            "$ZIPALIGN" -c -P 16 -v 4 "artifacts/Maxik-${{ steps.version.outputs.name }}.apk" | tail -n 3
+          fi
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
