@@ -317,12 +317,18 @@ internal fun ChatScreen(
     onOpenStickers: () -> Unit = {},
     onLoadStickers: (List<Long>) -> Unit = {},
     onSendSticker: (Sticker) -> Unit = {},
+    customStickers: List<String> = emptyList(),
+    onAddCustomSticker: (String) -> Unit = {},
+    onSendCustomSticker: (String) -> Unit = {},
+    onRemoveCustomSticker: (String) -> Unit = {},
     /** Polls may be sent in 1:1 dialogs (server config). */
     pollsInDialogs: Boolean = false,
     /** Sends a new poll: question, answers, settings bits. */
     onSendPoll: (String, List<String>, Int) -> Unit = { _, _, _ -> },
     /** The chat background (Настройки → Оформление → Фон чата). */
     wallpaper: Int = 0,
+    /** Custom wallpaper image path/URI when [wallpaper] == -1. */
+    customWallpaper: String? = null,
     /** The chat was opened by an info page's «Найти»: back goes to that page even while the search shows. */
     searchLeavesChat: Boolean = false,
     /** AI summary of the unread messages in this chat, if one was requested. */
@@ -379,10 +385,21 @@ internal fun ChatScreen(
         }) { pollForm = false }
     }
     if (stickerPanel) {
-        StickerSheet(stickerShelf, stickers, onLoadStickers, onSend = {
-            stickerPanel = false
-            onSendSticker(it)
-        }) { stickerPanel = false }
+        StickerSheet(
+            stickerShelf, stickers, onLoadStickers,
+            onSend = {
+                stickerPanel = false
+                onSendSticker(it)
+            },
+            onDismiss = { stickerPanel = false },
+            customStickers = customStickers,
+            onAddCustom = onAddCustomSticker,
+            onSendCustom = {
+                stickerPanel = false
+                onSendCustomSticker(it)
+            },
+            onRemoveCustom = onRemoveCustomSticker,
+        )
     }
     // Voice recording: tap the mic to start, then send or discard. Deliberately not
     // hold-to-record — a press-and-hold inside a scrolling list is the same gesture
@@ -1224,6 +1241,14 @@ internal fun ChatScreen(
         },
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+            if (wallpaper == -1 && !customWallpaper.isNullOrBlank()) {
+                coil3.compose.AsyncImage(
+                    model = customWallpaper,
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             // Bubbles may span most of the screen, as messengers do; a fixed cap left a wide
             // empty margin on large or scaled-down screens and wrapped text early.
             val bubbleMax = maxWidth * 0.82f

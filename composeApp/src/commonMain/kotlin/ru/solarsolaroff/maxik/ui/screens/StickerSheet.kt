@@ -1,10 +1,13 @@
 package ru.solarsolaroff.maxik.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,12 +48,13 @@ import ru.solarsolaroff.maxik.ui.theme.Spacing
 
 /** Key of the «Недавние» tab in the set row (a real set has a numeric id). */
 private const val RECENT = -1L
+private const val CUSTOM = -2L
 
 /**
  * The sticker panel: a row of the user's sets («Недавние» first), the selected one's stickers
  * in a grid; a tap sends. A set's stickers are asked for when it is selected, not before.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun StickerSheet(
     /** Null while it loads. */
@@ -58,70 +63,104 @@ internal fun StickerSheet(
     onLoad: (List<Long>) -> Unit,
     onSend: (Sticker) -> Unit,
     onDismiss: () -> Unit,
+    customStickers: List<String> = emptyList(),
+    onAddCustom: (String) -> Unit = {},
+    onSendCustom: (String) -> Unit = {},
+    onRemoveCustom: (String) -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
     var selected by remember { mutableStateOf<Long?>(null) }
-    val current = selected ?: if (shelf?.recent?.isNotEmpty() == true) RECENT else shelf?.sets?.firstOrNull()?.id
+    val hasServerStickers = shelf != null && (shelf.sets.isNotEmpty() || shelf.recent.isNotEmpty())
+    val current = selected ?: when {
+        customStickers.isNotEmpty() && !hasServerStickers -> CUSTOM
+        shelf?.recent?.isNotEmpty() == true -> RECENT
+        shelf?.sets?.firstOrNull() != null -> shelf.sets.first().id
+        else -> CUSTOM
+    }
     val ids =
         if (current == RECENT) {
             shelf?.recent.orEmpty()
         } else {
-            shelf
-                ?.sets
-                ?.firstOrNull { it.id == current }
-                ?.stickerIds
-                .orEmpty()
+            shelf?.sets?.firstOrNull { it.id == current }?.stickerIds.orEmpty()
         }
-    LaunchedEffect(current, ids) { if (ids.isNotEmpty()) onLoad(ids) }
+    LaunchedEffect(current, ids) { if (current != CUSTOM && ids.isNotEmpty()) onLoad(ids) }
+    val pickSticker = ru.solarsolaroff.maxik.ui.rememberStickerPickLauncher { onAddCustom(it) }
     AppSheet(onDismiss) {
         Column(Modifier.padding(bottom = Spacing.m)) {
-            when {
-                shelf == null ->
-                    Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.5.dp)
-                    }
-                shelf.sets.isEmpty() && shelf.recent.isEmpty() ->
-                    Text(
-                        "У вас пока нет стикеров. Добавить наборы можно в официальном приложении.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = cs.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xxl, vertical = Spacing.xxl),
-                    )
-                else -> {
-                    LazyRow(
-                        Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                    ) {
-                        if (shelf.recent.isNotEmpty()) {
-                            item(key = "recent") {
-                                SetTab(current == RECENT, "Недавние", { selected = RECENT }) {
-                                    Icon(
-                                        AppIcons.Clock,
-                                        contentDescription = null,
-                                        tint = cs.onSurfaceVariant,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                }
-                            }
+            if (shelf == null && customStickers.isEmpty()) {
+                Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 2.5.dp)
+                }
+            } else {
+                LazyRow(
+                    Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
+                    item(key = "custom") {
+                        SetTab(current == CUSTOM, "Мои", { selected = CUSTOM }) {
+                            Icon(AppIcons.Add, contentDescription = null, tint = cs.onSurfaceVariant, modifier = Modifier.size(24.dp))
                         }
-                        items(shelf.sets, key = { it.id }) { set ->
-                            SetTab(current == set.id, set.name, { selected = set.id }) {
-                                if (set.iconUrl != null) {
-                                    AsyncImage(model = set.iconUrl, contentDescription = null, modifier = Modifier.size(32.dp))
-                                } else {
-                                    Text(initials(set.name), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
-                                }
+                    }
+                    if (shelf?.recent?.isNotEmpty() == true) {
+                        item(key = "recent") {
+                            SetTab(current == RECENT, "Недавние", { selected = RECENT }) {
+                                Icon(AppIcons.Clock, contentDescription = null, tint = cs.onSurfaceVariant, modifier = Modifier.size(24.dp))
                             }
                         }
                     }
+                    items(shelf?.sets.orEmpty(), key = { it.id }) { set ->
+                        SetTab(current == set.id, set.name, { selected = set.id }) {
+                            if (set.iconUrl != null) {
+                                AsyncImage(model = set.iconUrl, contentDescription = null, modifier = Modifier.size(32.dp))
+                            } else {
+                                Text(initials(set.name), style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+
+                if (current == CUSTOM) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Свои стикеры", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        TextButton(onClick = pickSticker) { Text("Добавить") }
+                    }
+                    if (customStickers.isEmpty()) {
+                        Text(
+                            "Добавьте картинки из галереи — они будут отправляться как стикеры/картинки.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = cs.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xxl, vertical = Spacing.xl),
+                        )
+                    } else {
+                        LazyVerticalGrid(
+                            GridCells.Fixed(4),
+                            Modifier.fillMaxWidth().height(320.dp).padding(horizontal = Spacing.m).padding(top = Spacing.s),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                        ) {
+                            items(customStickers, key = { it }) { path ->
+                                Box(
+                                    Modifier.aspectRatio(1f).clip(RoundedCornerShape(Radius.small))
+                                        .combinedClickable(onClick = { onSendCustom(path) }, onLongClick = { onRemoveCustom(path) })
+                                        .padding(Spacing.xs),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    AsyncImage(model = path, contentDescription = "Свой стикер", modifier = Modifier.fillMaxWidth())
+                                }
+                            }
+                        }
+                        Text(
+                            "Долгое нажатие — удалить стикер.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.xs),
+                        )
+                    }
+                } else {
                     LazyVerticalGrid(
                         GridCells.Fixed(4),
-                        Modifier
-                            .fillMaxWidth()
-                            .height(320.dp)
-                            .padding(horizontal = Spacing.m)
-                            .padding(top = Spacing.s),
+                        Modifier.fillMaxWidth().height(320.dp).padding(horizontal = Spacing.m).padding(top = Spacing.s),
                         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                     ) {
@@ -135,9 +174,7 @@ internal fun StickerSheet(
                                     .clickable(enabled = sticker != null) { sticker?.let(onSend) }
                                     .padding(Spacing.xs),
                             ) {
-                                if (sticker !=
-                                    null
-                                ) {
+                                if (sticker != null) {
                                     AsyncImage(model = sticker.url, contentDescription = "Стикер", modifier = Modifier.fillMaxWidth())
                                 }
                             }

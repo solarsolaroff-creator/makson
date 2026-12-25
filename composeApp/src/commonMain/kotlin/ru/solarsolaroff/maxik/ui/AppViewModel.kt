@@ -369,8 +369,12 @@ data class AppState(
     val accent: Accent = Accent.BLUE,
     val uiScale: Float = 1f,
     val fontScale: Float = 1f,
-    /** The chat background preset (an index into WALLPAPERS). */
+    /** The chat background preset (an index into WALLPAPERS), or -1 for custom image. */
     val wallpaper: Int = 1,
+    /** Custom chat wallpaper image URI/path when [wallpaper] == -1. */
+    val customWallpaper: String? = null,
+    /** Locally created sticker image paths. */
+    val customStickers: List<String> = emptyList(),
     /** A message awaiting a chat pick to forward it (Screen.SHARE_PICK). */
     val forwarding: List<Message> = emptyList(),
     /** "Отправка по вводу": Enter sends instead of breaking the line. */
@@ -540,6 +544,8 @@ class AppViewModel(
                 modAiButton = prefs.modAiButton,
                 quickReaction = prefs.quickReaction,
                 wallpaper = prefs.chatWallpaper,
+                customWallpaper = prefs.customChatWallpaper,
+                customStickers = prefs.customStickers,
                 aiSettings = prefs.aiSettings,
                 aiHasOpenAiKey = runCatching { secrets.has(AiSecrets.OPENAI_KEY) }.getOrDefault(false),
                 aiHasAnthropicKey = runCatching { secrets.has(AiSecrets.ANTHROPIC_KEY) }.getOrDefault(false),
@@ -4574,6 +4580,29 @@ class AppViewModel(
     fun setWallpaper(preset: Int) {
         prefs.chatWallpaper = preset
         _state.update { it.copy(wallpaper = preset) }
+    }
+
+    fun setCustomWallpaper(uri: String?) {
+        prefs.customChatWallpaper = uri
+        if (uri != null) prefs.chatWallpaper = -1
+        _state.update { it.copy(customWallpaper = uri, wallpaper = if (uri != null) -1 else prefs.chatWallpaper) }
+    }
+
+    fun addCustomSticker(path: String) {
+        val next = (prefs.customStickers + path).distinct().takeLast(200)
+        prefs.customStickers = next
+        _state.update { it.copy(customStickers = next) }
+    }
+
+    fun removeCustomSticker(path: String) {
+        val next = prefs.customStickers.filterNot { it == path }
+        prefs.customStickers = next
+        _state.update { it.copy(customStickers = next) }
+    }
+
+    fun sendCustomSticker(path: String) {
+        val media = pickedMediaFromPath(path) ?: return
+        sendMedia(listOf(media), "", emptyList())
     }
 
     fun setSendOnEnter(on: Boolean) {

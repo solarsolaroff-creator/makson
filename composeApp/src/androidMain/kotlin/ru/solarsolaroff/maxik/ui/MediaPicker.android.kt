@@ -303,3 +303,75 @@ private fun queryDisplayName(
     resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
         if (c.moveToFirst()) c.getString(c.getColumnIndexOrThrow(OpenableColumns.DISPLAY_NAME)) else null
     }
+
+
+@Composable
+actual fun rememberWallpaperPickLauncher(onPicked: (String) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) {
+                scope.launch {
+                    val path = withContext(Dispatchers.IO) {
+                        runCatching {
+                            val dir = File(context.filesDir, "wallpapers").apply { mkdirs() }
+                            val out = File(dir, "chat_wallpaper.jpg")
+                            context.contentResolver.openInputStream(uri)?.use { input ->
+                                out.outputStream().use { output -> input.copyTo(output) }
+                            } ?: return@runCatching null
+                            out.absolutePath
+                        }.getOrNull()
+                    }
+                    if (path != null) onPicked(path)
+                }
+            }
+        }
+    return {
+        launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+}
+
+
+@Composable
+actual fun rememberStickerPickLauncher(onPicked: (String) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
+            if (uris.isNotEmpty()) {
+                scope.launch {
+                    val paths = withContext(Dispatchers.IO) {
+                        val dir = File(context.filesDir, "custom_stickers").apply { mkdirs() }
+                        uris.mapNotNull { uri ->
+                            runCatching {
+                                val out = File(dir, "sticker_${System.currentTimeMillis()}_${uri.hashCode()}.png")
+                                context.contentResolver.openInputStream(uri)?.use { input ->
+                                    out.outputStream().use { output -> input.copyTo(output) }
+                                } ?: return@runCatching null
+                                out.absolutePath
+                            }.getOrNull()
+                        }
+                    }
+                    paths.forEach { onPicked(it) }
+                }
+            }
+        }
+    return {
+        launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+}
+
+actual fun pickedMediaFromPath(path: String): ru.solarsolaroff.maxik.model.PickedMedia? {
+    val file = File(path)
+    if (!file.exists()) return null
+    val name = file.name
+    val mime = when (file.extension.lowercase()) {
+        "jpg", "jpeg" -> "image/jpeg"
+        "png" -> "image/png"
+        "webp" -> "image/webp"
+        "gif" -> "image/gif"
+        else -> "image/png"
+    }
+    return ru.solarsolaroff.maxik.model.PickedMedia(FileContent(file), mime, name, ru.solarsolaroff.maxik.model.PickedKind.PHOTO)
+}

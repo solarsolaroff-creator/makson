@@ -27,5 +27,16 @@ expect fun rememberFilePickLauncher(onPicked: (PickedMedia) -> Unit): () -> Unit
 @Composable
 expect fun rememberSingleImagePickLauncher(onPicked: (PickedMedia) -> Unit): () -> Unit
 
+/** Picks an image and persists it as a custom chat wallpaper; returns local path/URI string. */
+@Composable
+expect fun rememberWallpaperPickLauncher(onPicked: (String) -> Unit): () -> Unit
+
+/** Picks images and persists them as custom stickers; returns local path strings. */
+@Composable
+expect fun rememberStickerPickLauncher(onPicked: (String) -> Unit): () -> Unit
+
+/** Builds a [ru.solarsolaroff.maxik.model.PickedMedia] from a local file path (for custom stickers). */
+expect fun pickedMediaFromPath(path: String): ru.solarsolaroff.maxik.model.PickedMedia?
+
 /** True on platforms where camera capture is available (Android). */
 expect val cameraCaptureSupported: Boolean

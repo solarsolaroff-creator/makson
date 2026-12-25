@@ -21,3 +21,11 @@ actual fun rememberFilePickLauncher(onPicked: (PickedMedia) -> Unit): () -> Unit
 
 @Composable
 actual fun rememberSingleImagePickLauncher(onPicked: (PickedMedia) -> Unit): () -> Unit = {}
+
+@Composable
+actual fun rememberWallpaperPickLauncher(onPicked: (String) -> Unit): () -> Unit = {}
+
+@Composable
+actual fun rememberStickerPickLauncher(onPicked: (String) -> Unit): () -> Unit = {}
+
+actual fun pickedMediaFromPath(path: String): ru.solarsolaroff.maxik.model.PickedMedia? = null

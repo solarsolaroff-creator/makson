@@ -154,6 +154,7 @@ import ru.solarsolaroff.maxik.ui.theme.Spacing
 import ru.solarsolaroff.maxik.ui.theme.ThemeMode
 import ru.solarsolaroff.maxik.ui.theme.WALLPAPERS
 import ru.solarsolaroff.maxik.ui.theme.chatWallpaper
+import ru.solarsolaroff.maxik.ui.rememberWallpaperPickLauncher
 import ru.solarsolaroff.maxik.ui.theme.dynamicColorScheme
 import ru.solarsolaroff.maxik.ui.theme.isLightTheme
 import ru.solarsolaroff.maxik.ui.typingText
@@ -355,6 +356,8 @@ internal fun MainScreen(
                             onSetFontScale = vm::setFontScale,
                             wallpaper = state.wallpaper,
                             onSetWallpaper = vm::setWallpaper,
+                            customWallpaper = state.customWallpaper,
+                            onSetCustomWallpaper = vm::setCustomWallpaper,
                             demoMode = state.demoMode,
                             privacy = state.privacy,
                             onUpdatePrivacy = vm::updatePrivacy,
@@ -1351,6 +1354,8 @@ private fun SettingsTab(
     onSetFontScale: (Float) -> Unit,
     wallpaper: Int = 0,
     onSetWallpaper: (Int) -> Unit = {},
+    customWallpaper: String? = null,
+    onSetCustomWallpaper: (String?) -> Unit = {},
     demoMode: Boolean,
     privacy: Privacy?,
     onUpdatePrivacy: (Privacy) -> Unit,
@@ -1518,7 +1523,7 @@ private fun SettingsTab(
             ) {
                 ThemePicker(theme, onSetTheme)
                 AccentPicker(accent, onSetAccent)
-                WallpaperPicker(wallpaper, onSetWallpaper)
+                WallpaperPicker(wallpaper, onSetWallpaper, customWallpaper, onSetCustomWallpaper)
                 ScaleSlider(AppIcons.Zoom, "Масштаб интерфейса", uiScale, Prefs.UI_SCALE_RANGE, onSetUiScale)
                 ScaleSlider(AppIcons.FontSize, "Размер шрифта", fontScale, Prefs.FONT_SCALE_RANGE, onSetFontScale)
             }
@@ -2070,19 +2075,68 @@ private fun AccentPicker(
 private fun WallpaperPicker(
     current: Int,
     onSelect: (Int) -> Unit,
+    customWallpaper: String? = null,
+    onSetCustomWallpaper: (String?) -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
+    val pickCustom = rememberWallpaperPickLauncher { uri -> onSetCustomWallpaper(uri) }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Фон чата", style = MaterialTheme.typography.bodyLarge, maxLines = 1, modifier = Modifier.weight(1f))
             Text(
-                WALLPAPERS.getOrElse(current) { WALLPAPERS[0] },
+                if (current == -1) "Свой" else WALLPAPERS.getOrElse(current) { WALLPAPERS[0] },
                 style = MaterialTheme.typography.bodyLarge,
                 color = cs.primary,
                 maxLines = 1,
             )
         }
         Row(Modifier.fadingEndScroll(rememberScrollState()).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            // Custom wallpaper tile
+            val customSelected = current == -1
+            Box(
+                Modifier
+                    .size(width = 64.dp, height = 96.dp)
+                    .clip(RoundedCornerShape(Radius.small))
+                    .border(
+                        if (customSelected) 2.dp else 1.dp,
+                        if (customSelected) cs.primary else cs.outlineVariant,
+                        RoundedCornerShape(Radius.small),
+                    )
+                    .clickable {
+                        if (customWallpaper == null) pickCustom() else onSetCustomWallpaper(customWallpaper)
+                    }
+                    .semantics { contentDescription = "Свой фон" },
+            ) {
+                if (customWallpaper != null) {
+                    coil3.compose.AsyncImage(
+                        model = customWallpaper,
+                        contentDescription = null,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    Box(Modifier.fillMaxSize().background(cs.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+                        Icon(AppIcons.Add, contentDescription = null, tint = cs.onSurfaceVariant)
+                    }
+                }
+                if (customWallpaper != null) {
+                    Box(
+                        Modifier.align(Alignment.TopEnd).padding(4.dp).size(20.dp)
+                            .clip(CircleShape).background(cs.surface.copy(alpha = 0.8f))
+                            .clickable { onSetCustomWallpaper(null); onSelect(1) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(AppIcons.Close, contentDescription = "Убрать", tint = cs.onSurface, modifier = Modifier.size(12.dp))
+                    }
+                }
+                Column(
+                    Modifier.align(Alignment.BottomStart).padding(Spacing.s),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
+                    Box(Modifier.width(32.dp).height(12.dp).clip(CircleShape).background(incomingBubbleColor()))
+                    Box(Modifier.width(40.dp).height(12.dp).clip(CircleShape).background(cs.primary))
+                }
+            }
             WALLPAPERS.forEachIndexed { i, name ->
                 val selected = i == current
                 Column(
@@ -2116,6 +2170,9 @@ private fun WallpaperPicker(
                     )
                 }
             }
+        }
+        if (customWallpaper != null && current != -1) {
+            Text("Своя картинка сохранена — нажмите на плитку «+», чтобы выбрать новую.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
         }
     }
 }

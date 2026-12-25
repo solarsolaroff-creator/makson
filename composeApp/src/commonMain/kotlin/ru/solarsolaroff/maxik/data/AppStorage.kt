@@ -124,6 +124,16 @@ class Prefs(
         get() = storage.getString(KEY_WALLPAPER)?.toIntOrNull() ?: 1
         set(value) = storage.putString(KEY_WALLPAPER, value.takeIf { it != 1 }?.toString())
 
+    /** Custom chat wallpaper image URI/path; used when [chatWallpaper] == -1. */
+    var customChatWallpaper: String?
+        get() = storage.getString(KEY_CUSTOM_WALLPAPER)
+        set(value) = storage.putString(KEY_CUSTOM_WALLPAPER, value?.takeIf { it.isNotBlank() })
+
+    /** Locally created custom stickers (image file paths). */
+    var customStickers: List<String>
+        get() = storage.getString(KEY_CUSTOM_STICKERS)?.split("\n")?.filter { it.isNotBlank() } ?: emptyList()
+        set(value) = storage.putString(KEY_CUSTOM_STICKERS, value.filter { it.isNotBlank() }.joinToString("\n").takeIf { it.isNotBlank() })
+
     /** The emoji a double tap on a message reacts with; null = double tap does nothing. */
     var quickReaction: String?
         get() = storage.getString(KEY_QUICK_REACTION)
@@ -194,6 +204,8 @@ class Prefs(
         private const val KEY_MOD_AI_BUTTON = "mod_ai_button"
         private const val KEY_QUICK_REACTION = "quick_reaction"
         private const val KEY_WALLPAPER = "chat_wallpaper"
+        private const val KEY_CUSTOM_WALLPAPER = "chat_wallpaper_custom"
+        private const val KEY_CUSTOM_STICKERS = "custom_stickers"
         private const val KEY_AI_PROVIDER = "ai_provider"
         private const val KEY_AI_BASE_URL = "ai_base_url"
         private const val KEY_AI_MODEL = "ai_model"
