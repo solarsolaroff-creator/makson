@@ -338,6 +338,7 @@ fun App(viewModel: AppViewModel) {
                                         onClearAiError = viewModel::clearAiError,
                                         modAiButton = state.modAiButton,
                                         modHideOnline = state.modHideOnline,
+                                        modHideAds = state.modHideAds,
                                     )
                                 }
                             Screen.GROUP -> GroupScreen(state, viewModel)

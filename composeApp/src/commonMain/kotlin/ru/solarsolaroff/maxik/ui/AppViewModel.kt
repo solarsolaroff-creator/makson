@@ -392,6 +392,7 @@ data class AppState(
     val modHideOnline: Boolean = false,
     val modAiButton: Boolean = true,
     val modGlassStyle: Boolean = false,
+    val modHideAds: Boolean = false,
     /** The emoji a double tap on a message reacts with; null = off. */
     val quickReaction: String? = null,
     /** The server's reaction picker; empty until the first sync (the UI then uses its own). */
@@ -555,6 +556,7 @@ class AppViewModel(
                 modHideOnline = prefs.modHideOnline,
                 modAiButton = prefs.modAiButton,
                 modGlassStyle = prefs.modGlassStyle,
+                modHideAds = prefs.modHideAds,
                 quickReaction = prefs.quickReaction,
                 wallpaper = prefs.chatWallpaper,
                 customWallpaper = prefs.customChatWallpaper,
@@ -4682,6 +4684,11 @@ class AppViewModel(
     fun setModGlassStyle(on: Boolean) {
         prefs.modGlassStyle = on
         _state.update { it.copy(modGlassStyle = on) }
+    }
+
+    fun setModHideAds(on: Boolean) {
+        prefs.modHideAds = on
+        _state.update { it.copy(modHideAds = on) }
     }
 
     /** Sets the double-tap reaction; null turns the gesture off. */

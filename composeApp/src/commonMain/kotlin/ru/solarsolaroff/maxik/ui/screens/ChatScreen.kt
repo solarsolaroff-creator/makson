@@ -346,6 +346,7 @@ internal fun ChatScreen(
     onClearAiError: () -> Unit = {},
     modAiButton: Boolean = true,
     modHideOnline: Boolean = false,
+    modHideAds: Boolean = false,
 ) {
     // The whole field value (selection and IME composition included), not just its text: rebuilding
     // it from the text on every change would break the keyboard's composing state.
@@ -504,7 +505,7 @@ internal fun ChatScreen(
         when {
             !positioned -> {
                 // Jump INSTANTLY to the first unread (or the very end) on open.
-                if (firstUnread >= 0) listState.scrollToItem(firstUnread) else listState.scrollToEnd(messages.lastIndex)
+                if (firstUnread >= 0) listState.scrollToItem(firstUnread) else listState.scrollToEnd(displayMessages.lastIndex)
                 positioned = true
             }
             olderPrepended(messages.first().listKey(), restoreAnchor?.first) -> {
@@ -1282,7 +1283,7 @@ internal fun ChatScreen(
                     Column(Modifier.animateItem(placementSpec = null)) {
                         // A day chip at every date change, as the official client does; the
                         // floating chip above still tracks the day while scrolling.
-                        val prevAny = messages.getOrNull(index - 1)
+                        val prevAny = displayMessages.getOrNull(index - 1)
                         if (prevAny == null || !sameDay(prevAny.time, msg.time)) ServiceMessageChip(formatDay(msg.time))
                         if (index == firstUnread) NewMessagesDivider()
                         // Group service events ("X joined", "X added Y") render as a centered chip.
@@ -1292,7 +1293,7 @@ internal fun ChatScreen(
                             return@Column
                         }
                         val isMine = msg.senderId == myId
-                        val prev = messages.getOrNull(index - 1)
+                        val prev = displayMessages.getOrNull(index - 1)
                         // Show the avatar only on the first message of a run from one sender.
                         val startsRun = prev == null || prev.senderId != msg.senderId
                         MessageRow(
@@ -3699,3 +3700,21 @@ internal fun incomingBubbleColor(): Color =
 /** Message text: paragraph-balanced breaks and hyphenation, so wrapped lines end evenly. */
 @Composable
 private fun MessageTextStyle(): TextStyle = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Paragraph, hyphens = Hyphens.Auto)
+
+private fun isAdSpam(text: String?): Boolean {
+    val t = (text ?: "").lowercase()
+    if (t.isBlank()) return false
+    val signals = listOf(
+        "узнать совместимость",
+        "удалю ссылки",
+        "новые каналы",
+        "срочно! мы создали",
+        "подпишись на канал",
+        "переходи в канал",
+        "t.me/+",
+        "t.me/",
+    ).count { it in t }
+    val hasPercentPairs = Regex("""\d+\s*%""").findAll(t).count() >= 2
+    val hasMatchEmoji = ("😍" in t || "🤮" in t || "😓" in t) && hasPercentPairs
+    return signals >= 2 || hasMatchEmoji || "узнать совместимость" in t || "удалю ссылки" in t
+}

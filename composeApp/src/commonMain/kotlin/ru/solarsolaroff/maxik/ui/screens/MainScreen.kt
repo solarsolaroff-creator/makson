@@ -389,6 +389,8 @@ internal fun MainScreen(
                             onSetModAiButton = vm::setModAiButton,
                             modGlassStyle = state.modGlassStyle,
                             onSetModGlassStyle = vm::setModGlassStyle,
+                            modHideAds = state.modHideAds,
+                            onSetModHideAds = vm::setModHideAds,
                             sessions = state.sessions,
                             onLoadSessions = vm::loadSessions,
                             onCloseOthers = vm::closeOtherSessions,
@@ -1551,6 +1553,14 @@ private fun SettingsTab(
                 "Полупрозрачные поверхности (Material/Glass)",
                 checked = modGlassStyle,
                 onClick = { onSetModGlassStyle(!modGlassStyle) },
+            )
+            GroupRow(
+                AppIcons.Block,
+                tileColor(10f),
+                "Убирать рекламу/спам",
+                "Скрывать вирусные рассылки и подозрительную рекламу",
+                checked = modHideAds,
+                onClick = { onSetModHideAds(!modHideAds) },
             )
             GroupRow(
                 AppIcons.Clock,

@@ -124,6 +124,11 @@ class Prefs(
         get() = storage.getString(KEY_MOD_GLASS) == "1"
         set(value) = storage.putString(KEY_MOD_GLASS, if (value) "1" else null)
 
+    /** Mod: hide obvious spam/ad messages. */
+    var modHideAds: Boolean
+        get() = storage.getString(KEY_MOD_HIDE_ADS) == "1"
+        set(value) = storage.putString(KEY_MOD_HIDE_ADS, if (value) "1" else null)
+
     /** The chat background preset (see WALLPAPERS); per device, like the theme. */
     var chatWallpaper: Int
         get() = storage.getString(KEY_WALLPAPER)?.toIntOrNull() ?: 1
@@ -208,6 +213,7 @@ class Prefs(
         private const val KEY_MOD_HIDE_ONLINE = "mod_hide_online"
         private const val KEY_MOD_AI_BUTTON = "mod_ai_button"
         private const val KEY_MOD_GLASS = "mod_glass_style"
+        private const val KEY_MOD_HIDE_ADS = "mod_hide_ads"
         private const val KEY_QUICK_REACTION = "quick_reaction"
         private const val KEY_WALLPAPER = "chat_wallpaper"
         private const val KEY_CUSTOM_WALLPAPER = "chat_wallpaper_custom"
