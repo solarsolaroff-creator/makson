@@ -384,6 +384,8 @@ data class AppState(
     val customWallpaper: String? = null,
     /** Locally created sticker image paths. */
     val customStickers: List<String> = emptyList(),
+    /** Bot username/phone for creating server stickers from photos. */
+    val stickerBot: String = "",
     /** A message awaiting a chat pick to forward it (Screen.SHARE_PICK). */
     val forwarding: List<Message> = emptyList(),
     /** "Отправка по вводу": Enter sends instead of breaking the line. */
@@ -565,6 +567,7 @@ class AppViewModel(
                 wallpaper = prefs.chatWallpaper,
                 customWallpaper = prefs.customChatWallpaper,
                 customStickers = prefs.customStickers,
+                stickerBot = prefs.stickerBot,
                 aiSettings = prefs.aiSettings,
                 aiHasOpenAiKey = runCatching { secrets.has(AiSecrets.OPENAI_KEY) }.getOrDefault(false),
                 aiHasAnthropicKey = runCatching { secrets.has(AiSecrets.ANTHROPIC_KEY) }.getOrDefault(false),
@@ -4663,6 +4666,74 @@ class AppViewModel(
     fun sendCustomSticker(path: String) {
         val media = pickedMediaFromPath(path) ?: return
         sendMedia(listOf(media), "")
+    }
+
+    fun setStickerBot(value: String) {
+        prefs.stickerBot = value
+        _state.update { it.copy(stickerBot = prefs.stickerBot) }
+    }
+
+    /**
+     * Sends a picked photo to the configured sticker bot in background (without opening bot chat).
+     * The bot should turn it into a sticker on Max servers; result appears in bot dialog.
+     */
+    fun createStickerViaBot(path: String) {
+        val media = pickedMediaFromPath(path) ?: run {
+            _state.update { it.copy(notice = "Не удалось открыть фото") }
+            return
+        }
+        createStickerViaBot(media)
+    }
+
+    fun createStickerViaBot(media: PickedMedia) {
+        val bot = _state.value.stickerBot.trim().trimStart('@')
+        if (bot.isBlank()) {
+            _state.update { it.copy(notice = "Укажи бота для стикеров (например @stickers)") }
+            return
+        }
+        launchBusyless {
+            try {
+                val chat = resolveStickerBotChat(bot)
+                if (chat == null) {
+                    _state.update { it.copy(notice = "Не нашёл бота "$bot". Укажи телефон/контакт бота.") }
+                    return@launchBusyless
+                }
+                val myId = _state.value.account?.userId ?: 0L
+                val cid = nextCid()
+                val msg = Message(
+                    id = null, cid = cid, chatId = chat.id, senderId = myId,
+                    text = "", time = cid,
+                    pending = listOf(PendingAttach(media.content.previewModel, "PHOTO")),
+                )
+                outgoing[cid] = OutgoingSend(chatId = chat.id, cid = cid, caption = "", replyToId = null, items = listOf(media))
+                _state.update { st -> st.copy(pendingSends = st.pendingSends.plusPending(chat.id, msg), notice = "Фото отправлено боту @$bot — стикер появится после ответа бота") }
+                startSend(listOf(outgoing[cid] ?: return@launchBusyless))
+            } catch (e: Exception) {
+                _state.update { it.copy(notice = e.message ?: "Не удалось отправить фото боту") }
+            }
+        }
+    }
+
+    private suspend fun resolveStickerBotChat(bot: String): Chat? {
+        val existing = _state.value.chats.firstOrNull { c ->
+            c.title.equals(bot, ignoreCase = true) || c.link?.contains(bot, ignoreCase = true) == true
+        }
+        if (existing != null) return existing
+        val contact = _state.value.contactsList.firstOrNull { u ->
+            u.firstName.equals(bot, ignoreCase = true) || u.lastName.orEmpty().equals(bot, ignoreCase = true)
+        }
+        if (contact != null) {
+            val found = _state.value.chats.firstOrNull { it.otherUserId == contact.id }
+            if (found != null) return found
+        }
+        val digits = bot.filter { it.isDigit() || it == '+' }
+        if (digits.length >= 5) {
+            when (val r = lookupByPhone(bot)) {
+                is LookupResult.Ok -> return _state.value.chats.firstOrNull { it.otherUserId == r.user.userId }
+                else -> {}
+            }
+        }
+        return null
     }
 
     fun setSendOnEnter(on: Boolean) {

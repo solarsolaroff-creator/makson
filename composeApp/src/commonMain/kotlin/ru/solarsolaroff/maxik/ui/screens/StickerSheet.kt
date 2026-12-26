@@ -67,6 +67,9 @@ internal fun StickerSheet(
     onAddCustom: (String) -> Unit = {},
     onSendCustom: (String) -> Unit = {},
     onRemoveCustom: (String) -> Unit = {},
+    stickerBot: String = "",
+    onSetStickerBot: (String) -> Unit = {},
+    onCreateStickerViaBot: (String) -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
     var selected by remember { mutableStateOf<Long?>(null) }
@@ -85,6 +88,28 @@ internal fun StickerSheet(
         }
     LaunchedEffect(current, ids) { if (current != CUSTOM && ids.isNotEmpty()) onLoad(ids) }
     val pickSticker = ru.solarsolaroff.maxik.ui.rememberStickerPickLauncher { onAddCustom(it) }
+    var showBotDialog by remember { mutableStateOf(false) }
+    var botDraft by remember(stickerBot) { mutableStateOf(stickerBot) }
+    val pickStickerForBot = ru.solarsolaroff.maxik.ui.rememberStickerPickLauncher { path ->
+        onSetStickerBot(botDraft)
+        onCreateStickerViaBot(path)
+        onDismiss()
+    }
+    if (showBotDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showBotDialog = false },
+            title = { Text("Стикер через бота") },
+            text = {
+                Column {
+                    Text("Укажи username/телефон бота, который делает стикеры в Max. Фото отправится боту в фоне, без открытия чата.", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    androidx.compose.foundation.layout.Spacer(Modifier.height(Spacing.s))
+                    androidx.compose.material3.OutlinedTextField(value = botDraft, onValueChange = { botDraft = it }, singleLine = true, label = { Text("Бот (@username или телефон)") })
+                }
+            },
+            confirmButton = { TextButton(onClick = { onSetStickerBot(botDraft); showBotDialog = false; pickStickerForBot() }, enabled = botDraft.isNotBlank()) { Text("Выбрать фото") } },
+            dismissButton = { TextButton(onClick = { showBotDialog = false }) { Text("Отмена") } },
+        )
+    }
     AppSheet(onDismiss) {
         Column(Modifier.padding(bottom = Spacing.m)) {
             if (shelf == null && customStickers.isEmpty()) {
@@ -122,6 +147,7 @@ internal fun StickerSheet(
                 if (current == CUSTOM) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
                         Text("Свои стикеры", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { showBotDialog = true }) { Text("Через бота") }
                         TextButton(onClick = pickSticker) { Text("Добавить") }
                     }
                     if (customStickers.isEmpty()) {

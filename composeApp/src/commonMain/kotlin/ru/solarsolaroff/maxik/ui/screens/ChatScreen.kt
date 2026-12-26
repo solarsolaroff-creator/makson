@@ -323,6 +323,9 @@ internal fun ChatScreen(
     onAddCustomSticker: (String) -> Unit = {},
     onSendCustomSticker: (String) -> Unit = {},
     onRemoveCustomSticker: (String) -> Unit = {},
+    stickerBot: String = "",
+    onSetStickerBot: (String) -> Unit = {},
+    onCreateStickerViaBot: (String) -> Unit = {},
     /** Polls may be sent in 1:1 dialogs (server config). */
     pollsInDialogs: Boolean = false,
     /** Sends a new poll: question, answers, settings bits. */
@@ -402,6 +405,9 @@ internal fun ChatScreen(
                 onSendCustomSticker(it)
             },
             onRemoveCustom = onRemoveCustomSticker,
+            stickerBot = stickerBot,
+            onSetStickerBot = onSetStickerBot,
+            onCreateStickerViaBot = onCreateStickerViaBot,
         )
     }
     // Voice recording: tap the mic to start, then send or discard. Deliberately not

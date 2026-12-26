@@ -154,6 +154,11 @@ class Prefs(
         get() = storage.getString(KEY_CUSTOM_STICKERS)?.split("\n")?.filter { it.isNotBlank() } ?: emptyList()
         set(value) = storage.putString(KEY_CUSTOM_STICKERS, value.filter { it.isNotBlank() }.joinToString("\n").takeIf { it.isNotBlank() })
 
+    /** Bot username/phone used to create real Max stickers from photos (background). */
+    var stickerBot: String
+        get() = storage.getString(KEY_STICKER_BOT) ?: ""
+        set(value) = storage.putString(KEY_STICKER_BOT, value.trim().takeIf { it.isNotBlank() })
+
     /** The emoji a double tap on a message reacts with; null = double tap does nothing. */
     var quickReaction: String?
         get() = storage.getString(KEY_QUICK_REACTION)
@@ -230,6 +235,7 @@ class Prefs(
         private const val KEY_WALLPAPER = "chat_wallpaper"
         private const val KEY_CUSTOM_WALLPAPER = "chat_wallpaper_custom"
         private const val KEY_CUSTOM_STICKERS = "custom_stickers"
+        private const val KEY_STICKER_BOT = "sticker_bot"
         private const val KEY_AI_PROVIDER = "ai_provider"
         private const val KEY_AI_BASE_URL = "ai_base_url"
         private const val KEY_AI_MODEL = "ai_model"
