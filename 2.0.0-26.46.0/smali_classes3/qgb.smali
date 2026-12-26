@@ -45,6 +45,10 @@
 .method public final a(Lxil;I)V
     .locals 8
 
+    iget-object v0, p1, Lxil;->b:Ljava/lang/String;
+
+    invoke-static {v0, p2}, Lone/me/mods/Mods;->diagTam(Ljava/lang/String;I)V
+
     sget-object v0, Lreb;->f:Lreb;
 
     sget-object v1, Lv5p;->f:Lzke;

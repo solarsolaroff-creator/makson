@@ -8912,7 +8912,7 @@
 
     move-result v1
 
-    if-eqz v1, :cond_23
+    if-eqz v1, :wm_diag_nologin
 
     iput-object v4, v5, Liz0;->g:Ljava/lang/Object;
 
@@ -8973,6 +8973,9 @@
     invoke-direct {v2, v0, v1}, Lom5;-><init>(Ljava/lang/String;Lone/me/login/common/avatars/PresetAvatarsModel;)V
 
     invoke-virtual {v8, v2}, Lly7;->e(Ljava/lang/Object;)V
+
+    :wm_diag_nologin
+    invoke-static {v11}, Lone/me/mods/Mods;->diagMap(Ljava/util/Map;)V
 
     :cond_23
     :goto_1e

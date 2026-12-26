@@ -1240,10 +1240,12 @@
     invoke-virtual {v0}, Lijl;->k()S
     move-result v0
     const/4 v1, 0x5
-    if-ne v0, v1, :wm_op5_pass
+    if-ne v0, v1, :wm_op5_log
+    goto :wm_op5_pass
+    :wm_op5_log
     invoke-static {}, Lone/me/mods/Mods;->isAnalyticsAllowed()Z
     move-result v0
-    if-nez v0, :wm_op5_pass
+    if-eqz v0, :wm_op5_pass
     return-void
     :wm_op5_pass
 

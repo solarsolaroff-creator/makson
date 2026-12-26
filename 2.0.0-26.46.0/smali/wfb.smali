@@ -905,7 +905,7 @@
     .catch Ljava/util/concurrent/CancellationException; {:try_start_1 .. :try_end_1} :catch_0
     .catchall {:try_start_1 .. :try_end_1} :catchall_0
 
-    if-ne p0, v12, :cond_7
+    if-ne p0, v12, :wm_vgb_done
 
     goto :goto_2
 
@@ -934,6 +934,8 @@
     return-object v12
 
     :cond_5
+    invoke-static {p1}, Lone/me/mods/Mods;->diagThrowable(Ljava/lang/Throwable;)V
+
     new-instance p2, Lone/me/sdk/tasks/login/LoginException;
 
     invoke-direct {p2, p1}, Lone/me/sdk/tasks/login/LoginException;-><init>(Ljava/lang/Throwable;)V
@@ -964,6 +966,11 @@
     sget-object p2, Lxgb;->n:Lxgb;
 
     invoke-virtual {p0, p2, p1}, Lehb;->A(Lljf;Ljava/lang/String;)V
+
+    :wm_vgb_done
+    const-string p0, "WM login: vgb.d completed"
+
+    invoke-static {p0}, Lone/me/mods/Mods;->diagToast(Ljava/lang/String;)V
 
     :cond_7
     :goto_3
