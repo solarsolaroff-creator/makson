@@ -1,0 +1,87 @@
+name: Build WhiteMAX APK
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install apktool
+        run: |
+          set -e
+          APKTOOL_VERSION=2.12.1
+          curl -fsSL -o /usr/local/bin/apktool.jar "https://github.com/iBotPeaches/Apktool/releases/download/v${APKTOOL_VERSION}/apktool_${APKTOOL_VERSION}.jar"
+          printf '#!/bin/sh\nexec java -jar /usr/local/bin/apktool.jar "$@"\n' | sudo tee /usr/local/bin/apktool >/dev/null
+          sudo chmod +x /usr/local/bin/apktool
+          apktool --version
+
+      - name: Build APK
+        run: |
+          set -e
+          apktool b 2.0.0-26.46.0 -o /tmp/whitemax-unsigned.apk
+
+      - name: Sign APK (debug key)
+        run: |
+          set -e
+          APK="/tmp/whitemax-unsigned.apk"
+          # Ensure zipalign/apksigner are available
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS=$(ls -1 "$SDK_ROOT/build-tools" | sort -V | tail -n1)
+          BT="$SDK_ROOT/build-tools/$BUILD_TOOLS"
+          echo "Using build-tools: $BT"
+
+          # Generate a debug keystore if needed
+          KEYSTORE="$RUNNER_TEMP/debug.keystore"
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=WhiteMAX Debug,O=WhiteMAX,C=RU"
+
+          "$BT/zipalign" -f -p 4 "$APK" /tmp/whitemax-aligned.apk
+          "$BT/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --out /tmp/whitemax.apk \
+            /tmp/whitemax-aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs /tmp/whitemax.apk
+
+      - name: Prepare artifact
+        run: |
+          mkdir -p artifacts
+          cp /tmp/whitemax.apk artifacts/WhiteMAX-2.0.0-26.46.0.apk
+          ls -lh artifacts/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WhiteMAX-2.0.0-26.46.0
+          path: artifacts/*.apk
+
+      - name: Publish release (on tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.apk
+          generate_release_notes: true
